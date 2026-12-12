@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 物品转生所 · 旧物改造与环保</title>
+<style>
+  :root{
+    --green:#3a7d44;
+    --green-dark:#2e6236;
+    --green-light:#e8f3ea;
+    --wood:#b08968;
+    --cream:#faf6ef;
+    --card:#ffffff;
+    --text:#33392f;
+    --muted:#7a8171;
+    --radius:16px;
+    --shadow:0 4px 14px rgba(58,125,68,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{overflow-x:hidden;}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    background:var(--cream);
+    color:var(--text);
+    line-height:1.7;
+    overflow-x:hidden;
+    max-width:100%;
+  }
+  img{max-width:100%;display:block;}
+  .container{max-width:1080px;margin:0 auto;padding:0 20px;}
+
+  /* ===== 导航 ===== */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(250,246,239,.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid rgba(58,125,68,.12);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:60px;}
+  .logo{font-weight:700;font-size:1.1rem;color:var(--green-dark);display:flex;align-items:center;gap:8px;}
+  .logo .leaf{width:26px;height:26px;background:var(--green);border-radius:50% 0 50% 50%;display:inline-block;transform:rotate(45deg);}
+  .nav-links{display:flex;gap:20px;font-size:.92rem;}
+  .nav-links a{color:var(--muted);text-decoration:none;transition:color .2s;}
+  .nav-links a:hover{color:var(--green-dark);}
+  @media (max-width:640px){.nav-links{display:none;}}
+
+  .btn{
+    display:inline-block;background:var(--green);color:#fff;border:none;
+    padding:12px 28px;border-radius:999px;font-size:1rem;cursor:pointer;
+    box-shadow:var(--shadow);transition:transform .15s,background .2s;
+    text-decoration:none;text-align:center;
+  }
+  .btn:hover{background:var(--green-dark);transform:translateY(-2px);}
+  .btn:active{transform:translateY(0);}
+  .btn-outline{background:transparent;color:var(--green-dark);border:2px solid var(--green);box-shadow:none;}
+  .btn-outline:hover{background:var(--green-light);color:var(--green-dark);}
+
+  /* ===== 首页 Hero ===== */
+  .hero{
+    text-align:center;padding:80px 20px 60px;
+    background:linear-gradient(180deg,var(--green-light) 0%,var(--cream) 100%);
+  }
+  .hero h1{font-size:clamp(2rem,6vw,3.2rem);color:var(--green-dark);letter-spacing:2px;}
+  .hero p{font-size:clamp(1rem,3vw,1.2rem);color:var(--muted);margin:16px 0 32px;}
+  .hero-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+
+  section{padding:56px 0;}
+  .section-title{text-align:center;font-size:1.6rem;color:var(--green-dark);margin-bottom:8px;}
+  .section-sub{text-align:center;color:var(--muted);margin-bottom:32px;font-size:.95rem;}
+
+  /* ===== 上传区 ===== */
+  .upload-box{
+    background:var(--card);border:2px dashed var(--green);border-radius:var(--radius);
+    padding:40px 24px;text-align:center;cursor:pointer;transition:background .2s;
+    box-shadow:var(--shadow);
+  }
+  .upload-box:hover,.upload-box.dragover{background:var(--green-light);}
+  .upload-box .icon{font-size:2.4rem;margin-bottom:8px;}
+  .preview-wrap{margin-top:24px;display:none;justify-content:center;}
+  .preview-wrap.show{display:flex;}
+  .preview-img{
+    width:min(280px,80vw);height:200px;border-radius:12px;object-fit:cover;
+    border:3px solid var(--wood);box-shadow:var(--shadow);
+  }
+  .placeholder-img{
+    width:100%;height:100%;border-radius:12px;
+    background:repeating-linear-gradient(45deg,#e9dcc8,#e9dcc8 12px,#f3ead9 12px,#f3ead9 24px);
+    display:flex;align-items:center;justify-content:center;
+    color:#8a7355;font-size:.9rem;text-align:center;padding:10px;
+  }
+  .upload-actions{margin-top:20px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+  .ai-loading{
+    display:none;margin:24px auto 0;text-align:center;color:var(--green-dark);font-weight:600;
+  }
+  .ai-loading.show{display:block;}
+  .spinner{
+    width:40px;height:40px;margin:0 auto 10px;border:4px solid var(--green-light);
+    border-top-color:var(--green);border-radius:50%;animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .ai-result{
+    display:none;margin:24px auto 0;max-width:480px;background:var(--green-light);
+    border-left:4px solid var(--green);border-radius:12px;padding:16px 20px;text-align:left;
+  }
+  .ai-result.show{display:block;}
+  .ai-result strong{color:var(--green-dark);}
+
+  /* ===== 方案卡片 ===== */
+  .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;}
+  .plan-card{
+    background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+    overflow:hidden;display:flex;flex-direction:column;transition:transform .2s;
+  }
+  .plan-card:hover{transform:translateY(-4px);}
+  .plan-tag{
+    display:inline-block;background:var(--green);color:#fff;font-size:.78rem;
+    padding:4px 14px;border-radius:999px;margin:20px 20px 0;align-self:flex-start;
+  }
+  .plan-card h3{padding:10px 20px 4px;font-size:1.15rem;color:var(--green-dark);}
+  .plan-materials{padding:0 20px;font-size:.85rem;color:var(--wood);font-weight:600;}
+  .plan-steps{padding:12px 20px 20px;font-size:.92rem;color:var(--text);list-style:none;}
+  .plan-steps li{margin-bottom:8px;padding-left:4px;}
+
+  /* ===== 作品墙（瀑布流） ===== */
+  .wall{column-count:3;column-gap:20px;}
+  @media (max-width:900px){.wall{column-count:2;}}
+  @media (max-width:560px){.wall{column-count:1;}}
+  .work-card{
+    break-inside:avoid;margin-bottom:20px;background:var(--card);
+    border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;
+    display:inline-block;width:100%;
+  }
+  .work-img{height:160px;background:#efe6d8;display:flex;align-items:center;justify-content:center;}
+  .work-card:nth-child(odd) .work-img{height:210px;}
+  .work-img span{color:#8a7355;font-size:.88rem;text-align:center;padding:10px;}
+  .work-body{padding:16px 18px 18px;}
+  .work-body h4{color:var(--green-dark);font-size:1.05rem;margin-bottom:6px;}
+  .work-body p{font-size:.88rem;color:var(--muted);margin-bottom:12px;}
+  .work-actions{display:flex;gap:10px;}
+  .mini-btn{
+    flex:1;background:var(--green-light);color:var(--green-dark);border:none;
+    border-radius:999px;padding:8px 0;font-size:.85rem;cursor:pointer;transition:all .2s;
+  }
+  .mini-btn:hover{background:var(--green);color:#fff;}
+  .mini-btn.active{background:var(--green);color:#fff;font-weight:600;}
+  .wall-head{display:flex;justify-content:center;margin-bottom:28px;}
+  .publish-form{
+    display:none;max-width:520px;margin:0 auto 32px;background:var(--card);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:28px;
+  }
+  .publish-form.show{display:block;}
+  .publish-form h3{color:var(--green-dark);margin-bottom:16px;text-align:center;}
+  .publish-form label{display:block;font-size:.9rem;color:var(--muted);margin:12px 0 4px;}
+  .publish-form input[type=text],.publish-form textarea{
+    width:100%;border:1.5px solid #ddd;border-radius:10px;padding:10px 12px;
+    font-size:.95rem;font-family:inherit;background:var(--cream);resize:vertical;
+  }
+  .publish-form input:focus,.publish-form textarea:focus{outline:none;border-color:var(--green);}
+  .img-choice{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .img-choice button{
+    flex:1;min-width:120px;background:var(--cream);border:1.5px solid #ddd;border-radius:10px;
+    padding:8px;font-size:.85rem;cursor:pointer;color:var(--muted);transition:all .2s;
+  }
+  .img-choice button.selected{border-color:var(--green);color:var(--green-dark);background:var(--green-light);font-weight:600;}
+  .form-actions{display:flex;gap:12px;margin-top:20px;}
+  .form-actions .btn{flex:1;padding:10px;}
+
+  /* ===== 运作说明 ===== */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;counter-reset:step;}
+  .step-card{
+    background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:28px 20px;text-align:center;position:relative;
+  }
+  .step-card::before{
+    counter-increment:step;content:counter(step);
+    display:inline-flex;align-items:center;justify-content:center;
+    width:44px;height:44px;border-radius:50%;background:var(--green);
+    color:#fff;font-weight:700;font-size:1.1rem;margin-bottom:12px;
+  }
+  .step-card h4{color:var(--green-dark);font-size:1rem;margin-bottom:6px;}
+  .step-card p{font-size:.85rem;color:var(--muted);}
+  .step-arrow{display:none;}
+  .demo-note{
+    max-width:720px;margin:36px auto 0;background:var(--green-light);
+    border-radius:var(--radius);padding:20px 24px;font-size:.88rem;color:var(--green-dark);
+  }
+
+  /* ===== 页脚 ===== */
+  footer{
+    text-align:center;padding:32px 20px;background:var(--green-dark);color:#dcead9;font-size:.9rem;
+  }
+  footer .leaf-small{color:#a9d3a5;margin:0 6px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <div class="logo"><span class="leaf"></span>AI 物品转生所</div>
+    <nav class="nav-links">
+      <a href="#upload">上传识别</a>
+      <a href="#plans">改造方案</a>
+      <a href="#wall">作品墙</a>
+      <a href="#how">运作说明</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 1. 首页 -->
+<section class="hero">
+  <h1>AI 物品转生所</h1>
+  <p>拍一张旧物照片，让 AI 帮它获得新的生命</p>
+  <div class="hero-actions">
+    <a class="btn" href="#upload">开始改造</a>
+    <a class="btn btn-outline" href="#wall">浏览作品墙</a>
+  </div>
+</section>
+
+<!-- 2. 拍照上传区 -->
+<section id="upload">
+  <div class="container">
+    <h2 class="section-title">拍照上传</h2>
+    <p class="section-sub">点击选择图片，或将图片拖拽到虚线框内</p>
+    <div class="upload-box" id="dropZone">
+      <div class="icon">📷</div>
+      <p>点击选择图片，或拖拽图片到此处</p>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+    </div>
+    <div class="preview-wrap" id="previewWrap">
+      <img class="preview-img" id="previewImg" alt="上传预览">
+    </div>
+    <div class="upload-actions">
+      <button class="btn btn-outline" id="sampleBtn">使用示例图片</button>
+      <button class="btn" id="aiBtn">AI 识别</button>
+    </div>
+    <div class="ai-loading" id="aiLoading">
+      <div class="spinner"></div>
+      AI 正在识别物品...
+    </div>
+    <div class="ai-result" id="aiResult">
+      <strong>识别结果：</strong>旧牛仔裤（置信度 96.8%）<br>
+      <span style="font-size:.85rem;color:var(--muted);">已为你生成 3 种改造方案，向下滚动查看 ↓</span>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 改造方案区 -->
+<section id="plans" style="background:var(--green-light);">
+  <div class="container">
+    <h2 class="section-title">改造方案</h2>
+    <p class="section-sub">AI 根据识别结果，为你推荐三种改造思路</p>
+    <div class="plans">
+      <div class="plan-card">
+        <span class="plan-tag">最便宜的</span>
+        <h3>零成本牛仔收纳袋</h3>
+        <p class="plan-materials">材料：旧牛仔裤、剪刀、针线</p>
+        <ol class="plan-steps">
+          <li>① 剪下两条裤腿，把底部翻到里面缝合。</li>
+          <li>② 将裤腰折边，穿入绳子做成抽绳。</li>
+          <li>③ 翻回正面，即可用来收纳杂物。</li>
+        </ol>
+      </div>
+      <div class="plan-card">
+        <span class="plan-tag">最实用的</span>
+        <h3>牛仔布艺笔筒</h3>
+        <p class="plan-materials">材料：旧牛仔裤、硬纸板、胶水、剪刀</p>
+        <ol class="plan-steps">
+          <li>① 用硬纸板卷成圆筒，作为笔筒内芯。</li>
+          <li>② 剪下合适大小的牛仔布包住圆筒。</li>
+          <li>③ 粘牢上下边缘，晾干后即可使用。</li>
+        </ol>
+      </div>
+      <div class="plan-card">
+        <span class="plan-tag">最有创意的</span>
+        <h3>牛仔拼接艺术画</h3>
+        <p class="plan-materials">材料：不同颜色的旧牛仔布、画布、布料胶</p>
+        <ol class="plan-steps">
+          <li>① 把牛仔布剪成不同形状的色块。</li>
+          <li>② 在画布上排列出风景或抽象图案。</li>
+          <li>③ 依次粘贴固定，晾干后装裱展示。</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. 作品展示墙 -->
+<section id="wall">
+  <div class="container">
+    <h2 class="section-title">作品展示墙</h2>
+    <p class="section-sub">看看大家如何把旧物变成宝贝</p>
+    <div class="wall-head">
+      <button class="btn" id="publishToggle">发布作品</button>
+    </div>
+
+    <form class="publish-form" id="publishForm">
+      <h3>发布我的作品</h3>
+      <label for="workTitle">作品标题</label>
+      <input type="text" id="workTitle" placeholder="例如：牛仔盆栽套" required maxlength="30">
+      <label for="workDesc">作品简介</label>
+      <textarea id="workDesc" rows="3" placeholder="简单介绍一下你的改造灵感..." required maxlength="120"></textarea>
+      <label>图片选择（占位示意）</label>
+      <div class="img-choice" id="imgChoice">
+        <button type="button" data-label="🖼️ 牛仔布料特写">🖼️ 牛仔布料特写</button>
+        <button type="button" data-label="🧵 手工制作过程">🧵 手工制作过程</button>
+        <button type="button" data-label="🏠 成品居家摆拍">🏠 成品居家摆拍</button>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" id="cancelPublish">取消</button>
+        <button type="submit" class="btn">提交发布</button>
+      </div>
+    </form>
+
+    <div class="wall" id="workWall"></div>
+  </div>
+</section>
+
+<!-- 5. 网站运作说明 -->
+<section id="how" style="background:var(--green-light);">
+  <div class="container">
+    <h2 class="section-title">网站如何运作</h2>
+    <p class="section-sub">四步完成一次旧物转生</p>
+    <div class="steps">
+      <div class="step-card"><h4>上传旧物照片</h4><p>拍照或从相册选择</p></div>
+      <div class="step-card"><h4>AI 识别物品</h4><p>判断物品类型与材质</p></div>
+      <div class="step-card"><h4>生成三种改造方案</h4><p>最便宜 / 最实用 / 最有创意</p></div>
+      <div class="step-card"><h4>完成后发布作品</h4><p>分享成果，互相点赞</p></div>
+    </div>
+    <div class="demo-note">
+      <strong>当前为课程演示版本</strong>，识别结果为预设数据；正式版本会把图片发送给多模态 AI 模型，由模型返回物品名称和结构化改造方案，再渲染成页面卡片。
+    </div>
+  </div>
+</section>
+
+<!-- 6. 页脚 -->
+<footer>
+  旧物改造课程作品 <span class="leaf-small">🌱</span> 用创意减少浪费
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 上传与识别 ---------- */
+  var dropZone  = document.getElementById("dropZone");
+  var fileInput = document.getElementById("fileInput");
+  var previewWrap = document.getElementById("previewWrap");
+  var previewImg  = document.getElementById("previewImg");
+  var sampleBtn = document.getElementById("sampleBtn");
+  var aiBtn     = document.getElementById("aiBtn");
+  var aiLoading = document.getElementById("aiLoading");
+  var aiResult  = document.getElementById("aiResult");
+
+  dropZone.addEventListener("click", function(){ fileInput.click(); });
+  fileInput.addEventListener("change", function(){
+    if (fileInput.files && fileInput.files[0]) showPreview(fileInput.files[0]);
+  });
+  ["dragover","dragenter"].forEach(function(evt){
+    dropZone.addEventListener(evt, function(e){ e.preventDefault(); dropZone.classList.add("dragover"); });
+  });
+  ["dragleave","drop"].forEach(function(evt){
+    dropZone.addEventListener(evt, function(e){ e.preventDefault(); dropZone.classList.remove("dragover"); });
+  });
+  dropZone.addEventListener("drop", function(e){
+    var f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f && f.type.indexOf("image/") === 0) showPreview(f);
+  });
+
+  function showPreview(file){
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      previewImg.src = ev.target.result;
+      previewWrap.classList.add("show");
+      aiResult.classList.remove("show");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* 示例图片：使用 canvas 生成一张内置占位图，不依赖任何外部资源 */
+  sampleBtn.addEventListener("click", function(){
+    var c = document.createElement("canvas");
+    c.width = 320; c.height = 220;
+    var ctx = c.getContext("2d");
+    var grad = ctx.createLinearGradient(0,0,320,220);
+    grad.addColorStop(0,"#6b8cae"); grad.addColorStop(1,"#3f5f80");
+    ctx.fillStyle = grad; ctx.fillRect(0,0,320,220);
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 3;
+    for (var i=-220;i<320;i+=28){ ctx.beginPath(); ctx.moveTo(i,220); ctx.lineTo(i+220,0); ctx.stroke(); }
+    ctx.fillStyle = "rgba(255,255,255,.9)";
+    ctx.font = "bold 20px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("示例：旧牛仔裤", 160, 115);
+    previewImg.src = c.toDataURL("image/png");
+    previewWrap.classList.add("show");
+    aiResult.classList.remove("show");
+  });
+
+  aiBtn.addEventListener("click", function(){
+    if (previewWrap.classList.contains("show") === false){
+      alert("请先上传图片或点击「使用示例图片」。");
+      return;
+    }
+    aiResult.classList.remove("show");
+    aiLoading.classList.add("show");
+    setTimeout(function(){
+      aiLoading.classList.remove("show");
+      aiResult.classList.add("show");
+      document.getElementById("plans").scrollIntoView({behavior:"smooth"});
+    }, 1500);
+  });
+
+  /* ---------- 作品墙 ---------- */
+  var wall = document.getElementById("workWall");
+  var LS_KEY = "rebirth_works_v1";
+  var LS_LIKE = "rebirth_likes_v1";
+
+  var defaultWorks = [
+    { title:"牛仔手提包", desc:"旧牛仔裤拼接改造而成，环保又独特。", label:"👜 牛仔手提包成品图" },
+    { title:"牛仔收纳袋", desc:"把废弃裤腿变成桌面收纳用品。", label:"🧺 牛仔收纳袋成品图" },
+    { title:"牛仔艺术画", desc:"用碎布拼出一幅装饰画。", label:"🎨 牛仔艺术画成品图" }
+  ];
+
+  function loadJSON(key, fallback){
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; }
+    catch(e){ return fallback; }
+  }
+  function saveJSON(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+
+  function getWorks(){
+    var saved = loadJSON(LS_KEY, null);
+    if (saved && saved.length) return saved;
+    return defaultWorks.map(function(w,i){ w.id = "default-"+i; return w; });
+  }
+  function getLikes(){ return loadJSON(LS_LIKE, {}); }
+
+  function renderWall(){
+    var works = getWorks();
+    var likes = getLikes();
+    wall.innerHTML = "";
+    works.forEach(function(w){
+      var liked = likes[w.id] && likes[w.id].liked;
+      var favd  = likes[w.id] && likes[w.id].faved;
+      var card = document.createElement("div");
+      card.className = "work-card";
+      card.innerHTML =
+        '<div class="work-img"><span>'+ escapeHTML(w.label) +'</span></div>' +
+        '<div class="work-body">' +
+          '<h4>'+ escapeHTML(w.title) +'</h4>' +
+          '<p>'+ escapeHTML(w.desc) +'</p>' +
+          '<div class="work-actions">' +
+            '<button class="mini-btn like'+(liked?' active':'')+'">'+(liked?'❤️ 已点赞':'🤍 点赞')+'</button>' +
+            '<button class="mini-btn fav'+(favd?' active':'')+'">'+(favd?'⭐ 已收藏':'☆ 收藏')+'</button>' +
+          '</div>' +
+        '</div>';
+      card.querySelector(".like").addEventListener("click", function(){
+        toggleState(w.id, "liked"); renderWall();
+      });
+      card.querySelector(".fav").addEventListener("click", function(){
+        toggleState(w.id, "faved"); renderWall();
+      });
+      wall.appendChild(card);
+    });
+  }
+
+  function toggleState(id, key){
+    var likes = getLikes();
+    if (!likes[id]) likes[id] = {};
+    likes[id][key] = !likes[id][key];
+    saveJSON(LS_LIKE, likes);
+  }
+
+  function escapeHTML(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  renderWall();
+
+  /* ---------- 发布作品 ---------- */
+  var publishToggle = document.getElementById("publishToggle");
+  var publishForm   = document.getElementById("publishForm");
+  var cancelPublish = document.getElementById("cancelPublish");
+  var imgChoice     = document.getElementById("imgChoice");
+  var selectedLabel = null;
+
+  publishToggle.addEventListener("click", function(){
+    publishForm.classList.toggle("show");
+    if (publishForm.classList.contains("show")) publishForm.scrollIntoView({behavior:"smooth", block:"center"});
+  });
+  cancelPublish.addEventListener("click", function(){ publishForm.classList.remove("show"); });
+
+  imgChoice.addEventListener("click", function(e){
+    var btn = e.target.closest("button");
+    if (!btn) return;
+    imgChoice.querySelectorAll("button").forEach(function(b){ b.classList.remove("selected"); });
+    btn.classList.add("selected");
+    selectedLabel = btn.dataset.label;
+  });
+
+  publishForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var title = document.getElementById("workTitle").value.trim();
+    var desc  = document.getElementById("workDesc").value.trim();
+    if (!title || !desc){ alert("请填写作品标题和简介。"); return; }
+    if (!selectedLabel){ alert("请选择一张图片示意。"); return; }
+    var works = getWorks();
+    works.unshift({
+      id: "user-" + Date.now(),
+      title: title,
+      desc: desc,
+      label: selectedLabel
+    });
+    saveJSON(LS_KEY, works);
+    renderWall();
+    publishForm.reset();
+    imgChoice.querySelectorAll("button").forEach(function(b){ b.classList.remove("selected"); });
+    selectedLabel = null;
+    publishForm.classList.remove("show");
+    document.getElementById("wall").scrollIntoView({behavior:"smooth"});
+    alert("发布成功！你的作品已添加到作品墙顶部。");
+  });
+})();
+</script>
+</body>
+</html>
